@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Trắc nghiệm Tiếng Anh Chuyên Ngành Công Binh</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div id="login-overlay" class="modal">
+        <div class="modal-content">
+            <h3>Đăng nhập hệ thống</h3>
+            <p>Nhập mật khẩu truy cập để bắt đầu ôn luyện.</p>
+            <div class="password-wrapper">
+                <input type="password" id="password-input" placeholder="Mật khẩu">
+                <button id="toggle-password" class="icon-btn" title="Hiện/Ẩn mật khẩu"><i class="fas fa-eye"></i></button>
+            </div>
+            <p id="login-error" class="hidden" style="color: var(--wrong-color); margin-top: 10px; text-align: center;">Mật khẩu không chính xác!</p>
+            <div class="modal-actions">
+                <button id="login-btn" class="btn">Vào học</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container hidden">
+        <header class="app-header">
+            <div class="header-left">
+                <button id="drawer-toggle" class="icon-btn hidden" title="Mở danh sách câu hỏi"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="header-center">
+                <h2 class="header-subtitle">ENGLISH FOR COMBAT ENGINEERS</h2>
+                <h1 class="header-title"><i class="fas fa-compass" style="color: var(--accent-color);"></i> TIẾNG ANH CHUYÊN NGÀNH CÔNG BINH <i class="fas fa-gear" style="color: var(--accent-color);"></i></h1>
+            </div>
+            <div class="header-right">
+                <button id="pause-btn" class="icon-btn hidden" title="Tạm dừng làm bài"><i class="fas fa-pause"></i></button>
+                <div class="theme-switcher-container">
+                    <span class="theme-label-text">Sáng/Tối</span>
+                    <label class="theme-switch" title="Đổi Giao diện">
+                        <input type="checkbox" id="theme-checkbox">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <section id="start-screen">
+            <div id="high-score-board" class="hidden">
+                <i class="fas fa-trophy" style="color: gold; font-size: 1.5rem;"></i> Kỷ lục cá nhân tốt nhất: <span id="highest-score">0</span>
+            </div>
+            
+            <h1 class="motivational-quote">Practice Makes Perfect!</h1>
+            
+            <div class="custom-setup">
+                <h3><i class="fas fa-sliders-h"></i> Tùy chỉnh cấu trúc bài tập</h3>
+                <div class="setup-grid">
+                    <div class="setup-group">
+                        <label>Số lượng câu hỏi cần làm:</label>
+                        <select id="setup-count">
+                            <option value="all">Toàn bộ 60 câu hỏi</option>
+                            <option value="10">10 câu hỏi ngẫu nhiên</option>
+                            <option value="20">20 câu hỏi ngẫu nhiên</option>
+                            <option value="30">30 câu hỏi ngẫu nhiên</option>
+                            <option value="50">50 câu hỏi ngẫu nhiên</option>
+                        </select>
+                    </div>
+                    <div class="setup-group">
+                        <label>Thời gian khống chế (chỉ cho Thi Thử):</label>
+                        <select id="setup-time">
+                            <option value="10">10 phút</option>
+                            <option value="15">15 phút</option>
+                            <option value="20">20 phút</option>
+                            <option value="30" selected>30 phút</option>
+                            <option value="45">45 phút</option>
+                            <option value="60">60 phút</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resume-container" class="hidden" style="margin-top: 20px;">
+                <button onclick="resumeQuiz()" class="btn btn-info" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 15px;">
+                    <i class="fas fa-play"></i> Tiếp tục làm bài thi đang dở dang
+                </button>
+                <button onclick="clearSavedProgress()" class="btn btn-outline" style="width: 100%; justify-content: center; margin-top: 10px;">
+                    <i class="fas fa-trash-alt"></i> Xóa dữ liệu cũ, làm bài mới hoàn toàn
+                </button>
+            </div>
+
+            <p style="margin-top: 30px; font-weight: bold; font-size: 1.1rem;">Chọn chế độ kiểm tra:</p>
+            <div class="mode-selection">
+                <div class="mode-card" onclick="startQuiz('practice')">
+                    <i class="fas fa-book-reader"></i>
+                    <h3>Chế độ Ôn Luyện</h3>
+                    <p>Hệ thống thông báo kết quả Đúng/Sai lập tức sau từng câu, kèm giải thích ngữ nghĩa và âm thanh bổ trợ trực quan.</p>
+                </div>
+                <div class="mode-card" onclick="startQuiz('exam')">
+                    <i class="fas fa-stopwatch"></i>
+                    <h3>Chế độ Thi Thử</h3>
+                    <p>Khống chế thời gian chạy ngược nghiêm ngặt, bảo mật đáp án tuyệt đối đến khi nộp bài xong mới tính điểm và chấm lỗi.</p>
+                </div>
+            </div>
+        </section>
+
+        <main id="quiz-app" class="hidden">
+            <div class="quiz-header">
+                <div id="progress-container">
+                    <div id="progress-bar"></div>
+                </div>
+                <div class="quiz-info">
+                    <span id="question-count">Câu hỏi: 1/60</span>
+                    <span id="timer" class="hidden"><i class="fas fa-clock"></i> <span id="time-display">30:00</span></span>
+                </div>
+            </div>
+
+            <div class="quiz-body">
+                <div class="question-section" id="question-section">
+                    <div class="question-header">
+                        <span id="category-badge" class="badge">Phần Chuyên Môn</span>
+                        <button id="flag-btn" class="icon-btn" title="Đánh dấu câu hỏi cần lưu ý"><i class="far fa-flag"></i></button>
+                    </div>
+                    <h3 id="question-text">Đang tải cấu trúc đề thi...</h3>
+                    
+                    <div id="practice-explanation" class="hidden" style="margin-bottom: 15px; padding: 12px; background-color: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px; font-size: 0.95rem;">
+                        <strong>Gợi ý/Giải thích:</strong> <span id="practice-exp-text"></span>
+                    </div>
+
+                    <div id="answer-options" class="options-grid">
+                        </div>
+                    
+                    <div class="controls">
+                        <button id="prev-btn" class="btn btn-outline" onclick="prevQuestion()"><i class="fas fa-chevron-left"></i> Câu Trước</button>
+                        <button id="next-btn" class="btn" onclick="nextQuestion()">Câu Tiếp Theo <i class="fas fa-chevron-right"></i></button>
+                        <button id="submit-btn" class="btn btn-danger hidden" onclick="confirmSubmit()"><i class="fas fa-paper-plane"></i> Nộp Bài Đề Thi</button>
+                    </div>
+                </div>
+
+                <div id="drawer-backdrop" class="drawer-backdrop"></div>
+                
+                <div class="navigator-section" id="navigator-drawer">
+                    <div class="drawer-header mobile-only">
+                        <h4>Sơ đồ câu hỏi</h4>
+                        <button id="close-drawer" class="icon-btn"><i class="fas fa-times"></i></button>
+                    </div>
+                    <h4 class="desktop-only">Bảng Câu Hỏi</h4>
+                    <div id="question-navigator" class="nav-grid">
+                        </div>
+                </div>
+            </div>
+        </main>
+
+        <section id="result-screen" class="hidden">
+            <h2><i class="fas fa-award"></i> Kết quả bài làm của đồng chí</h2>
+            <div class="score-circle" id="score-circle">
+                <span id="score-number">0</span>
+                <span class="score-divider">/</span>
+                <span id="total-number">0</span>
+            </div>
+            <h3 id="rank-display">Đang tính toán xếp hạng đánh giá năng lực...</h3>
+            <div class="result-actions">
+                <button onclick="showReview()" class="btn btn-info"><i class="fas fa-search"></i> Xem lại chi tiết đáp án & giải thích</button>
+                <button onclick="location.reload()" class="btn btn-primary"><i class="fas fa-redo"></i> Quay về trang chủ</button>
+            </div>
+        </section>
+
+        <section id="review-screen" class="hidden">
+            <h2><i class="fas fa-history"></i> Báo cáo tổng duyệt bài thi</h2>
+            <div id="review-container">
+                </div>
+            <div class="controls center">
+                <button onclick="location.reload()" class="btn btn-primary"><i class="fas fa-home"></i> Trở về Trang Chủ</button>
+            </div>
+        </section>
+        
+        <div id="pause-overlay" class="hidden">
+            <div class="pause-content">
+                <i class="fas fa-pause-circle" style="font-size: 4rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                <h2>Bài thi đang tạm dừng</h2>
+                <p>Nội dung câu hỏi đã được tạm ẩn nhằm đảm bảo tính khách quan chính xác cao.</p>
+                <button onclick="togglePause()" class="btn btn-primary" style="margin-top: 20px; font-size: 1.2rem;"><i class="fas fa-play"></i> Tiếp tục làm bài</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Xác nhận nộp bài thi</h3>
+            <p id="unanswered-warning">Đồng chí vẫn còn <span id="unanswered-count">0</span> câu hỏi chưa hoàn thiện đáp án. Xác nhận nộp bài?</p>
+            <div class="modal-actions">
+                <button onclick="closeModal()" class="btn btn-outline">Hủy lệnh</button>
+                <button onclick="submitQuiz()" class="btn btn-danger">Nộp ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel quảng bá MV Sơn Tùng M-TP -->
+    <div id="mv-panel" class="mv-panel">
+        <button id="close-mv-btn" class="close-mv-btn" title="Đóng panel"><i class="fas fa-times"></i></button>
+        <a href="https://www.youtube.com/watch?v=SlQR9iu09bQ" target="_blank" class="mv-thumbnail-link">
+            <img src="https://img.youtube.com/vi/SlQR9iu09bQ/0.jpg" alt="MV Come My Way" class="mv-thumbnail">
+            <div class="play-overlay">
+                <i class="fas fa-play-circle"></i>
+            </div>
+        </a>
+        <div class="mv-info">
+            <h4 class="mv-title">Come My Way</h4>
+            <p class="mv-desc">Vừa học vừa nghe nhạc Sơn Tùng nhé!</p>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+    <footer class="app-footer">
+        Hệ thống ôn luyện trắc nghiệm trực quan Tiếng Anh Chuyên Ngành Công Binh - Phát triển bởi Nguyễn Thanh Bình.
+    </footer>
+</body>
+</html>
